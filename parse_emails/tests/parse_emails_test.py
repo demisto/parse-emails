@@ -471,6 +471,29 @@ def test_no_content_type_file():
     assert results.parsed_email['Subject'] == 'No content type'
 
 
+@pytest.mark.parametrize('padding', ['', 'A', 'AA', 'AAA'])
+def test_headers_only_no_content_type_file(tmp_path, padding):
+    """
+    Given:
+     - A headers-only eml with no Content-Type (e.g. a Microsoft Teams meeting submission report),
+       padded so its base64-alphabet character count covers every remainder mod 4
+    When:
+     - Parsing it as 'ascii text'
+    Then:
+     - Validate that it is parsed regardless of the character count (no binascii.Error)
+    """
+    with open('parse_emails/tests/test_data/headers_only_no_content_type.eml') as f:
+        contents = f.read() + f'X-Padding: {padding}\n'
+    test_path = tmp_path / 'headers_only.eml'
+    test_path.write_text(contents)
+
+    results = EmailParser(file_path=str(test_path), max_depth=1, parse_only_headers=False, file_info='ascii text')
+    results.parse()
+
+    assert isinstance(results.parsed_email, dict)
+    assert results.parsed_email['HeadersMap']['X-MS-Exchange-Antispam-SubmissionContentType'] == 'TeamsMeeting'
+
+
 def test_get_msg_mail_format():
     msg_mail_format = get_msg_mail_format({
         'Headers': 'Content-type:text/plain;'

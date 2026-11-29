@@ -1,4 +1,7 @@
 # Changelog
+v0.2.2
+* Fixed an issue where parsing a headers-only email with no *Content-Type* header could fail with a base64 decoding error, depending on its length.
+
 v0.2.1
 * Fixed an issue where parsing an email with a very large number of recipients could hang or time out.
 

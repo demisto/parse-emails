@@ -2,7 +2,6 @@ import logging
 import os
 import subprocess
 import traceback
-from base64 import b64decode
 
 import magic
 
@@ -116,31 +115,22 @@ class EmailParser:
                                                                  max_depth=self._max_depth, original_depth=self._max_depth)
                         output = create_email_output(email_data, attached_emails)
                     else:
-                        # Try a base64 decode
-                        b64decode(file_contents)
-                        if file_contents and 'Content-Type:'.lower() in file_contents.lower():
-                            email_data, attached_emails = handle_eml(self._file_path, b64=True, file_name=self._file_name,
+                        try:
+                            # Try to open
+                            email_data, attached_emails = handle_eml(self._file_path, b64=False, file_name=self._file_name,
                                                                      parse_only_headers=self._parse_only_headers,
                                                                      max_depth=self._max_depth, original_depth=self._max_depth)
+                            is_data_populated = is_email_data_populated(email_data)
+                            if not is_data_populated:
+                                raise Exception("No email_data found")
                             output = create_email_output(email_data, attached_emails)
-                        else:
-                            try:
-                                # Try to open
-                                email_data, attached_emails = handle_eml(self._file_path, b64=False, file_name=self._file_name,
-                                                                         parse_only_headers=self._parse_only_headers,
-                                                                         max_depth=self._max_depth, original_depth=self._max_depth)
-                                is_data_populated = is_email_data_populated(email_data)
-                                if not is_data_populated:
-                                    raise Exception("No email_data found")
-                                output = create_email_output(email_data, attached_emails)
-                            except Exception as e:
-                                logger.debug(f"ParseEmailFiles failed with {str(e)}")
-                                raise Exception("Could not extract email from file. Possible reasons for this error are:\n"
-                                                "- Base64 decode did not include rfc 822 strings.\n"
-                                                "- Email contained no Content-Type and no data.")
+                        except Exception as e:
+                            logger.debug(f"ParseEmailFiles failed with {str(e)}")
+                            raise Exception("Could not extract email from file. "
+                                            "Possible reason: the email contained no Content-Type and no data.")
 
                 except Exception as e:
-                    raise Exception("Exception while trying to decode email from within base64: {}\n\nTrace:\n{}"
+                    raise Exception("Exception while trying to parse email as text: {}\n\nTrace:\n{}"
                                     .format(str(e), traceback.format_exc()))
             else:
                 raise Exception(f"Unknown file format: [{self._file_type}] for file: [{self._file_name}]")

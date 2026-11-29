@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "parse-emails"
-version = "0.2.1"
+version = "0.2.2"
 description = "Parses an email message file and extracts the data from it."
 authors = ["Demisto"]
 license = "MIT"
