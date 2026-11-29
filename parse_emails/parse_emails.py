@@ -126,12 +126,11 @@ class EmailParser:
                             output = create_email_output(email_data, attached_emails)
                         except Exception as e:
                             logger.debug(f"ParseEmailFiles failed with {str(e)}")
-                            raise Exception("Could not extract email from file. Possible reasons for this error are:\n"
-                                            "- Base64 decode did not include rfc 822 strings.\n"
-                                            "- Email contained no Content-Type and no data.")
+                            raise Exception("Could not extract email from file. "
+                                            "Possible reason: the email contained no Content-Type and no data.")
 
                 except Exception as e:
-                    raise Exception("Exception while trying to decode email from within base64: {}\n\nTrace:\n{}"
+                    raise Exception("Exception while trying to parse email as text: {}\n\nTrace:\n{}"
                                     .format(str(e), traceback.format_exc()))
             else:
                 raise Exception(f"Unknown file format: [{self._file_type}] for file: [{self._file_name}]")
